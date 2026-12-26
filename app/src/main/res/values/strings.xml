@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">AndroidElements</string>
+    <string name="greeting">Hello %1$s!</string>
+    <string name="first_name">First Name</string>
+    <string name="last_name">Last Name</string>
+    <string name="default_first_name">John</string>
+    <string name="default_last_name">Doe</string>
+    <string name="welcome_message">Welcome to AndroidElements!</string>
+    <string name="submit_button">Submit</string>
+    <string name="reset_button">Reset</string>
+    <string name="error_message">Fill in all fields</string>
 </resources>
