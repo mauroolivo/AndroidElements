@@ -2,6 +2,7 @@ package com.mauroolivo.androidelements
 
 import android.content.res.Configuration
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -36,6 +37,9 @@ import androidx.compose.ui.unit.dp
 import com.mauroolivo.androidelements.ui.theme.AndroidElementsTheme
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        private const val TAG = "MainActivity"
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -44,6 +48,22 @@ class MainActivity : ComponentActivity() {
                 MainScreen()
             }
         }
+        // Log.v(TAG, "Verbose log message")
+        Log.d(TAG, "onCreate called")
+        // Log.i(TAG, "Informational log message")
+        // Log.w(TAG, "Warning log message")
+        // Log.e(TAG, "Error log message")
+        // Log.wtf(TAG, "What a Terrible Failure log message")
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        Log.d(TAG, "onRestart called")
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        Log.d(TAG, "onSaveInstanceState called")
     }
 }
 
@@ -52,6 +72,7 @@ private fun MainScreen() {
     var firstName by rememberSaveable { mutableStateOf("") }
     var lastName by rememberSaveable { mutableStateOf("") }
     var fullName by rememberSaveable { mutableStateOf("") }
+    var clickCount by rememberSaveable { mutableStateOf(0) }
     val context = LocalContext.current
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -119,7 +140,11 @@ private fun MainScreen() {
                     Text(text = stringResource(R.string.reset_button))
                 }
             }
-
+            Button(onClick = {
+                clickCount++
+            }) {
+                Text(text = stringResource(R.string.click_me_button, clickCount))
+            }
         }
     }
 }
