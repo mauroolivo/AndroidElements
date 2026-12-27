@@ -1,5 +1,6 @@
 package com.mauroolivo.androidelements
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
@@ -78,6 +79,7 @@ private fun MainScreen() {
     val focusManager = LocalFocusManager.current
     val windowInfo = LocalWindowInfo.current
     var initialFocusRequested by remember { mutableStateOf(false) }
+    val welcomeIntent = Intent(context, WelcomeActivity::class.java)
 
     LaunchedEffect(windowInfo.isWindowFocused) {
         if (windowInfo.isWindowFocused && !initialFocusRequested) {
@@ -112,14 +114,16 @@ private fun MainScreen() {
                 label = { Text(stringResource(R.string.last_name)) },
                 modifier = Modifier.fillMaxWidth()
             )
-            if (fullName.isNotBlank()) {
-                Greeting(name = fullName)
-            }
+//            if (fullName.isNotBlank()) {
+//                Greeting(name = fullName)
+//            }
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Button(onClick = {
                     if (firstName.isNotBlank() && lastName.isNotBlank()) {
                         fullName = "$firstName $lastName"
                         focusManager.clearFocus()
+                        welcomeIntent.putExtra("fullName", fullName)
+                        context.startActivity(welcomeIntent)
                     } else {
                         fullName = ""
                         val toast = Toast.makeText(
@@ -149,14 +153,14 @@ private fun MainScreen() {
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        style = MaterialTheme.typography.bodyLarge,
-        text = stringResource(R.string.greeting, name),
-        modifier = modifier
-    )
-}
+//@Composable
+//fun Greeting(name: String, modifier: Modifier = Modifier) {
+//    Text(
+//        style = MaterialTheme.typography.bodyLarge,
+//        text = stringResource(R.string.greeting, name),
+//        modifier = modifier
+//    )
+//}
 
 @Preview(showBackground = true)
 @Composable
