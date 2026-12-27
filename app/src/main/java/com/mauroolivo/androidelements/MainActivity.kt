@@ -1,13 +1,16 @@
 package com.mauroolivo.androidelements
 
+import android.app.Activity.RESULT_OK
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -81,6 +84,14 @@ private fun MainScreen() {
     var initialFocusRequested by remember { mutableStateOf(false) }
     val welcomeIntent = Intent(context, WelcomeActivity::class.java)
 
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val returnedValue = result.data?.getStringExtra("value")
+            Toast.makeText(context, "Returned value: $returnedValue", Toast.LENGTH_LONG).show()
+        }
+    }
     LaunchedEffect(windowInfo.isWindowFocused) {
         if (windowInfo.isWindowFocused && !initialFocusRequested) {
             focusRequester.requestFocus()
@@ -148,6 +159,12 @@ private fun MainScreen() {
                 clickCount++
             }) {
                 Text(text = stringResource(R.string.click_me_button, clickCount))
+            }
+            Button(onClick = {
+                val resultIntent = Intent(context, ResultActivity::class.java)
+                launcher.launch(resultIntent)
+            }) {
+                Text("YES, NO or MAYBE?")
             }
         }
     }
