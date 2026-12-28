@@ -3,6 +3,7 @@ package com.mauroolivo.androidelements
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -30,6 +31,12 @@ class ExampleInstrumentedTest {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
         assertEquals("com.mauroolivo.androidelements", appContext.packageName)
+    }
+
+    @Test
+    fun settingsButtonIsAccessibleAndClickable() {
+        composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.settings))
+            .performClick()
     }
 
     @Test
