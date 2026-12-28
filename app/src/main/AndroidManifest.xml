@@ -29,6 +29,10 @@
             android:name=".ResultActivity"
             android:exported="false">
         </activity>
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false">
+        </activity>
     </application>
 
 </manifest>

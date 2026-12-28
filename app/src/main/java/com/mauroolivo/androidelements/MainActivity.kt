@@ -121,7 +121,7 @@ private fun MainScreen() {
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = {
-                    Toast.makeText(context, R.string.settings_coming_soon, Toast.LENGTH_SHORT).show()
+                    context.startActivity(Intent(context, SettingsActivity::class.java))
                 }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_settings),
