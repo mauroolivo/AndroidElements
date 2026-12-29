@@ -15,11 +15,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,25 +41,31 @@ import androidx.compose.ui.unit.sp
 import com.mauroolivo.androidelements.ui.theme.AndroidElementsTheme
 import com.mauroolivo.androidelements.ui.theme.HeaderTextStyle
 
+
 class SettingsActivity: ComponentActivity() {
+    val onConfirm = { finish() }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             AndroidElementsTheme {
-                SettingsScreen()
+                SettingsScreen(onConfirm = onConfirm)
             }
         }
     }
 }
 
 @Composable
-fun SettingsScreen(modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    modifier: Modifier = Modifier,
+    onConfirm: () -> Unit = {}
+) {
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         Column(
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
                 .padding(innerPadding)
                 .padding(start = 16.dp)
         ) {
@@ -61,12 +73,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             SettingsImage()
             SettingsCheckbox()
             SettingsSwitch()
-//
-//        SettingsSlider()
-//
-//        SettingsRadioButtons()
-//
-//        SettingsAlertDialog()
+            SettingsSlider()
+            SettingsRadioButtons()
+            SettingsAlertDialog(onConfirm = onConfirm)
         }
     }
 }
@@ -180,6 +189,101 @@ fun SettingsSwitch() {
         )
     }
 }
+
+@Composable
+fun SettingsSlider() {
+    val sliderState = rememberSliderState(value = 1f / 3f, steps = 2)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+            .padding(end = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement =
+            Arrangement.SpaceBetween
+    ) {
+        Text(
+            modifier = Modifier.padding(end = 16.dp),
+            text = stringResource(
+                id = R.string.settings_text_size
+            ),
+            fontSize = 18.sp,)
+        Slider(
+            state = sliderState,
+            onValueChange = { sliderState.value = it }
+        )
+    }
+}
+
+@Composable
+fun SettingsRadioButtons() {
+    var selectedPaymentMethod by remember {
+        mutableStateOf("PayPal")
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 16.dp, end = 16.dp)
+    ) {
+        Text(
+            text = stringResource(id = R.string.payment_method),
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        listOf("PayPal", "Credit Card", "Bank Transfer").forEach { paymentMethod ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(vertical = 0.dp)
+            ) {
+                RadioButton(
+                    selected = (selectedPaymentMethod ==
+                            paymentMethod),
+                    onClick = {
+                        selectedPaymentMethod =
+                            paymentMethod
+                    },
+                    colors = RadioButtonDefaults.colors()
+                )
+                Text(
+                    text = paymentMethod, modifier =
+                        Modifier.padding(start = 8.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun SettingsAlertDialog(onConfirm: () -> Unit) {
+    var showDialog by remember { mutableStateOf(false) }
+    Button(onClick = { showDialog = true }) {
+        Text(text = stringResource(id = R.string.sign_out))
+    }
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = { Text(text = stringResource(id =
+                R.string.alert_title)) },
+            text = { Text(text = stringResource(id =
+                R.string.alert_message)) },
+            confirmButton = {
+                Button(onClick = {
+                    showDialog = false
+                    onConfirm() }
+                ) {
+                    Text(text = stringResource(id = R.string.ok))
+                }
+            },
+            dismissButton = {
+                Button(onClick = { showDialog = false }) {
+                    Text(text = stringResource(id =
+                        R.string.cancel))
+                }
+            }
+        )
+    }
+}
+
 @Preview
 @Composable
 fun SettingsScreenPreview() {
