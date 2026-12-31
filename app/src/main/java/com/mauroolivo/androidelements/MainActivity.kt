@@ -184,6 +184,12 @@ private fun MainScreen() {
             }) {
                 Text("YES, NO or MAYBE?")
             }
+            Button(onClick = {
+                val investIntent = Intent(context, InvestActivity::class.java)
+                context.startActivity(investIntent)
+            }) {
+                Text("Invest")
+            }
         }
     }
 }
