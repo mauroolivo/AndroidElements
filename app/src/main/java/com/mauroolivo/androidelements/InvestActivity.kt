@@ -28,10 +28,18 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,14 +64,62 @@ class InvestActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AndroidElementsTheme {
-                InvestScreen()
+                InvestNavHost()
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InvestScreen() {
+internal fun InvestDestinationScreen(title: String, onUp: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(Color(0xFF34798B), Color(0xFF15323B), Color(0xFF07171B))
+                )
+            )
+    ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = { Text(title) },
+                    navigationIcon = {
+                        IconButton(onClick = onUp) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Navigate up"
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        navigationIconContentColor = Color.White,
+                        titleContentColor = Color.White
+                    )
+                )
+            }
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = 24.dp)
+            )
+        }
+    }
+}
+
+@Composable
+internal fun InvestScreen(
+    onGetStarted: () -> Unit,
+    onPopularFirst: () -> Unit,
+    onAssetSelected: (String) -> Unit
+) {
     var selectedGroup by rememberSaveable { mutableStateOf(AssetGroup.ETFS) }
     val assets = if (selectedGroup == AssetGroup.STOCKS) stocks else etfs
 
@@ -121,7 +177,7 @@ fun InvestScreen() {
 
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Button(
-                        onClick = { /* Handle getting started */ },
+                        onClick = onGetStarted,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(58.dp),
@@ -148,8 +204,8 @@ fun InvestScreen() {
                         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
                             Row(
                                 modifier = Modifier
-                                    // .fillMaxWidth()
-                                    .clickable {},
+                                    .fillMaxWidth()
+                                    .clickable(onClick = onPopularFirst),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
@@ -181,7 +237,11 @@ fun InvestScreen() {
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     rowAssets.forEach { asset ->
-                                        AssetTile(asset = asset, modifier = Modifier.weight(1f))
+                                        AssetTile(
+                                            asset = asset,
+                                            modifier = Modifier.weight(1f),
+                                            onClick = { onAssetSelected(asset.name) }
+                                        )
                                     }
                                 }
                             }
@@ -251,9 +311,13 @@ private fun AssetGroupSelector(
 }
 
 @Composable
-private fun AssetTile(asset: InvestAsset, modifier: Modifier = Modifier) {
+private fun AssetTile(
+    asset: InvestAsset,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
     Column(
-        modifier = modifier,
+        modifier = modifier.clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
@@ -315,14 +379,22 @@ private val etfs = listOf(
 @Composable
 private fun InvestScreenPreview() {
     AndroidElementsTheme {
-        InvestScreen()
+        InvestScreen(
+            onGetStarted = {},
+            onPopularFirst = {},
+            onAssetSelected = {}
+        )
     }
 }
 
-@Preview(name = "Small screen", widthDp = 360, heightDp = 640, showBackground = true)
-@Composable
-private fun InvestScreenSmallPreview() {
-    AndroidElementsTheme {
-        InvestScreen()
-    }
-}
+//@Preview(name = "Small screen", widthDp = 360, heightDp = 640, showBackground = true)
+//@Composable
+//private fun InvestScreenSmallPreview() {
+//    AndroidElementsTheme {
+//        InvestScreen(
+//            onGetStarted = {},
+//            onPopularFirst = {},
+//            onAssetSelected = {}
+//        )
+//    }
+//}
